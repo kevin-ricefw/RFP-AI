@@ -1,0 +1,9 @@
+- term: turnaround time
+  normalized_term: delivery_window
+  preferred_phrase: delivery timeline
+  notes: Use in schedule response sections.
+
+- term: SOC 2
+  normalized_term: security_control_framework
+  preferred_phrase: SOC 2 Type II control posture
+  notes: Mention only when evidence exists.

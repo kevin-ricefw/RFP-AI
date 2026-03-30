@@ -1,22 +1,29 @@
-# Python
+# Monorepo
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 .venv/
-.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Node
 node_modules/
 .next/
-dist/
+out/
+
+# Env / local data
+.env
+.env.local
 
 # OS / IDE
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/
 
-# Logs
-*.log
-
-# Data
-data/tmp/
-data/uploads/
+# Build artifacts
+coverage/
+dist/
+build/
