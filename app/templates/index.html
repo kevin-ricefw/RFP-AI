@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>RFP Response Copilot</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; max-width: 1000px; }
+    section { border: 1px solid #ccc; padding: 16px; margin-bottom: 20px; border-radius: 8px; }
+    h1, h2 { margin-top: 0; }
+    label { display: block; margin: 8px 0 4px; font-weight: bold; }
+    input[type="text"], textarea, select { width: 100%; padding: 8px; margin-bottom: 10px; }
+    button { padding: 10px 16px; background: #0b74de; border: none; color: white; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #095bb5; }
+    .message { padding: 12px; margin-bottom: 16px; border-radius: 6px; }
+    .success { background: #e6f7eb; border: 1px solid #8fd19e; }
+    .error { background: #fdecea; border: 1px solid #e89a9a; }
+    .section-block { margin-top: 10px; padding: 10px; background: #f9f9f9; border-radius: 6px; }
+    .section-title { font-weight: bold; }
+    ul { margin: 0; padding-left: 20px; }
+    .chat-thread { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+    .chat-entry { padding: 12px 14px; border-radius: 18px; max-width: 90%; }
+    .chat-entry.user { align-self: flex-end; background: #0b74de; color: white; }
+    .chat-entry.assistant { align-self: flex-start; background: #f1f3f5; color: #111; }
+  </style>
+</head>
+<body>
+  <h1>RFP Response Copilot</h1>
+
+  {% if success_message %}
+    <div class="message success">{{ success_message }}</div>
+  {% endif %}
+  {% if error_message %}
+    <div class="message error">{{ error_message }}</div>
+  {% endif %}
+
+  <section>
+    <h2>A. Project Management</h2>
+    <form method="post" action="/web/create-project">
+      <label for="project_name">New project name</label>
+      <input type="text" id="project_name" name="project_name" placeholder="Enter project name" />
+      <button type="submit">Create project</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>B. Upload Project Documents</h2>
+    <form method="post" action="/web/upload-document" enctype="multipart/form-data">
+      <label for="project_id">Project</label>
+      <select id="project_id" name="project_id">
+        <option value="">Select project</option>
+        {% for project in projects %}
+          <option value="{{ project.project_id }}">{{ project.project_name }} ({{ project.project_id }})</option>
+        {% endfor %}
+      </select>
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="docs">docs</option>
+        <option value="compliance">compliance</option>
+        <option value="certifications">certifications</option>
+        <option value="glossary">glossary</option>
+      </select>
+      <label for="file">File</label>
+      <input type="file" id="file" name="file" />
+      <button type="submit">Upload document</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>C. Upload RFP / RFE</h2>
+    <form method="post" action="/web/upload-rfp" enctype="multipart/form-data">
+      <label for="rfp_file">Choose PDF or DOCX file</label>
+      <input type="file" id="rfp_file" name="file" accept=".pdf,.docx" />
+      <button type="submit">Upload RFP/RFE</button>
+    </form>
+  </section>
+
+  {% if rfp_sections %}
+    <section>
+      <h2>Extracted Sections</h2>
+      {% for section in rfp_sections %}
+        <div class="section-block">
+          <div class="section-title">{{ section.section_title }}</div>
+          <div>{{ section.section_text }}</div>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  <section>
+    <h2>D. Ask Question</h2>
+    <form id="ask_form" method="post" action="/web/ask">
+      <label for="ask_project_id">Project</label>
+      <select id="ask_project_id" name="project_id">
+        <option value="">Select project</option>
+        {% for project in projects %}
+          <option value="{{ project.project_id }}">{{ project.project_name }} ({{ project.project_id }})</option>
+        {% endfor %}
+      </select>
+      <label for="question">Question</label>
+      <textarea id="question" name="question" rows="4" placeholder="Ask a question about the selected project"></textarea>
+      <button type="submit">Ask question</button>
+    </form>
+  </section>
+
+  <section id="chat_section" style="display:none;">
+    <h2>Chat</h2>
+    <div id="chat_thread" class="chat-thread"></div>
+  </section>
+
+  {% if ask_result %}
+    <section>
+      <h2>Mock Response</h2>
+      <p><strong>Question:</strong> {{ ask_result.question }}</p>
+      <p><strong>Project:</strong> {{ ask_result.project_id }}</p>
+      <p><strong>Draft response:</strong> {{ ask_result.draft_response }}</p>
+      <p><strong>Support status:</strong> {{ ask_result.support_status }}</p>
+      <p><strong>Confidence:</strong> {{ ask_result.confidence }}</p>
+      <div>
+        <strong>Citations:</strong>
+        <ul>
+          {% for citation in ask_result.citations %}
+            <li><strong>{{ citation.source }}:</strong> {{ citation.text }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <strong>Gaps:</strong>
+        <ul>
+          {% for gap in ask_result.gaps %}
+            <li>{{ gap }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+
+  <script>
+    async function sendAskRequest(event) {
+      event.preventDefault();
+      const form = document.getElementById('ask_form');
+      const projectId = form.querySelector('[name=project_id]').value.trim();
+      const question = form.querySelector('[name=question]').value.trim();
+      if (!projectId || !question) {
+        alert('Please select a project and type a question.');
+        return;
+      }
+
+      const chatThread = document.getElementById('chat_thread');
+      const showChat = document.getElementById('chat_section');
+      if (showChat) showChat.style.display = 'block';
+      const userMessage = document.createElement('div');
+      userMessage.className = 'chat-entry user';
+      userMessage.textContent = question;
+      chatThread.appendChild(userMessage);
+
+      const assistantMessage = document.createElement('div');
+      assistantMessage.className = 'chat-entry assistant';
+      assistantMessage.textContent = 'Thinking...';
+      chatThread.appendChild(assistantMessage);
+      assistantMessage.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+      try {
+        const response = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ project_id: projectId, question }),
+        });
+        if (!response.ok) {
+          const error = await response.text();
+          throw new Error(error || 'Server error');
+        }
+        const result = await response.json();
+        assistantMessage.textContent = result.draft_response || 'No answer returned.';
+      } catch (err) {
+        assistantMessage.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    const askForm = document.getElementById('ask_form');
+    if (askForm) {
+      askForm.addEventListener('submit', sendAskRequest);
+    }
+  </script>
+</body>
+</html>

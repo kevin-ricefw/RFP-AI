@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Project Management - RFP Response Copilot</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-start: #000000;
+      --bg-end: #050505;
+      --panel: rgba(255, 255, 255, 0.12);
+      --panel-border: rgba(255, 255, 255, 0.16);
+      --text: #e5e7eb;
+      --text-strong: #f8fafc;
+      --accent: #a855f7;
+      --accent-strong: #ec4899;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-strong);
+      background: radial-gradient(circle at top left, rgba(168, 85, 247, 0.18), transparent 24%),
+                  radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.14), transparent 22%),
+                  linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      padding: 32px;
+    }
+
+    .page-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .nav-link {
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-link:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-link.active {
+      background: rgba(96, 165, 250, 0.24);
+      color: #ffffff;
+      border-color: rgba(96, 165, 250, 0.4);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: clamp(2.4rem, 2.6vw, 3rem);
+      letter-spacing: -0.04em;
+      background: linear-gradient(90deg, #7dd3fc, #c084fc);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: var(--text-strong);
+    }
+
+    section,
+    .card,
+    table {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      border-radius: 24px;
+    }
+
+    section {
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+      color: #dbeafe;
+    }
+
+    input[type="text"], select, input[type="date"], input[type="file"] {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-strong);
+    }
+
+    select {
+      appearance: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-strong);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      border: none;
+      border-radius: 14px;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 14px 30px rgba(56, 189, 248, 0.22);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 40px rgba(56, 189, 248, 0.28);
+    }
+
+    .message {
+      padding: 16px 18px;
+      border-radius: 16px;
+      font-weight: 600;
+    }
+
+    .success {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      color: #d1fae5;
+    }
+
+    .error {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+    }
+
+    .card-row {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      margin-bottom: 24px;
+    }
+
+    .card {
+      padding: 26px;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      color: var(--text-strong);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .hint {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-top: -8px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="page-nav">
+    <a href="/projects" class="nav-link {% if request.url.path == '/projects' %}active{% endif %}">Project management</a>
+    <a href="/response" class="nav-link {% if request.url.path == '/response' %}active{% endif %}">RFE response</a>
+  </nav>
+  <h1>Project Management</h1>
+
+  {% if success_message %}
+    <div class="message success">{{ success_message }}</div>
+  {% endif %}
+  {% if error_message %}
+    <div class="message error">{{ error_message }}</div>
+  {% endif %}
+
+  <section>
+    <h2>Project actions</h2>
+    <div class="card-row">
+      <div class="card">
+        <h3>Create a new project</h3>
+        <form method="post" action="/web/create-project">
+          <label for="project_name">Project name</label>
+          <input type="text" id="project_name" name="project_name" placeholder="Enter project name" />
+          <button type="submit">Create project</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Upload to project</h3>
+        <form method="post" action="/web/upload-document" enctype="multipart/form-data">
+          <label for="project_id">Existing project</label>
+          <select id="project_id" name="project_id">
+            <option value="">Select existing project</option>
+            {% for project in projects %}
+              <option value="{{ project.project_id }}" {% if project.project_id == selected_project %}selected{% endif %}>{{ project.project_name }} ({{ project.project_id }})</option>
+            {% endfor %}
+          </select>
+          <div class="hint">Or enter a new project name below to create the project and upload there.</div>
+          <label for="new_project_name">New project name</label>
+          <input type="text" id="new_project_name" name="new_project_name" placeholder="New project name (optional)" />
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="docs">docs</option>
+            <option value="compliance">compliance</option>
+            <option value="certifications">certifications</option>
+            <option value="glossary">glossary</option>
+          </select>
+          <label for="file">File</label>
+          <input type="file" id="file" name="file" />
+          <button type="submit">Upload document</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>View project documents</h2>
+    <form method="get" action="/projects">
+      <label for="view_project_id">Select project</label>
+      <select id="view_project_id" name="project_id">
+        <option value="">Select project</option>
+        {% for project in projects %}
+          <option value="{{ project.project_id }}" {% if project.project_id == selected_project %}selected{% endif %}>{{ project.project_name }} ({{ project.project_id }})</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Show documents</button>
+    </form>
+
+    {% if selected_project and project_docs %}
+      <h3>Files for {{ selected_project }}</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>File name</th>
+            <th>Category</th>
+            <th>Uploaded at</th>
+            <th>View</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in project_docs %}
+            <tr>
+              <td>{{ doc.filename }}</td>
+              <td>{{ doc.category }}</td>
+              <td>{{ doc.uploaded_at }}</td>
+              <td><a href="/files/projects/{{ selected_project }}/{{ doc.category }}/{{ doc.filename }}" target="_blank">Open</a></td>
+              <td>
+                <form method="post" action="/web/remove-project-document" onsubmit="return confirm('Delete document {{ doc.filename }}?');">
+                  <input type="hidden" name="document_id" value="{{ doc.id }}" />
+                  <input type="hidden" name="project_id" value="{{ selected_project }}" />
+                  <button type="submit" style="padding:6px 10px; background:#ef4444; border:none; color:white; border-radius:5px; cursor:pointer;">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% elif selected_project %}
+      <p>No documents found for <strong>{{ selected_project }}</strong>.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Existing projects</h2>
+    {% if projects %}
+      <table>
+        <thead>
+          <tr>
+            <th>Project name</th>
+            <th>Project ID</th>
+            <th>Created at</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for project in projects %}
+            <tr>
+              <td>{{ project.project_name }}</td>
+              <td>{{ project.project_id }}</td>
+              <td>{{ project.created_at }}</td>
+              <td>
+                <form method="post" action="/web/remove-project" onsubmit="return confirm('Remove project {{ project.project_name }}?');">
+                  <input type="hidden" name="project_id" value="{{ project.project_id }}" />
+                  <button type="submit" style="padding:6px 10px; background:#ef4444; border:none; color:white; border-radius:5px; cursor:pointer;">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No projects yet. Create one above.</p>
+    {% endif %}
+  </section>
+</body>
+</html>

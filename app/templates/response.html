@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RFE Response - RFP Response Copilot</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-start: #000000;
+      --bg-end: #050505;
+      --panel: rgba(255, 255, 255, 0.12);
+      --panel-border: rgba(255, 255, 255, 0.16);
+      --text: #e5e7eb;
+      --text-strong: #f8fafc;
+      --accent: #a855f7;
+      --accent-strong: #ec4899;
+      --shadow: 0 28px 70px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, rgba(168, 85, 247, 0.18), transparent 24%),
+                  radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.16), transparent 22%),
+                  linear-gradient(180deg, var(--bg-start), var(--bg-end));
+      padding: 32px;
+    }
+
+    .page-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .nav-link {
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-link:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-link.active {
+      background: rgba(59, 130, 246, 0.22);
+      color: #ffffff;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: clamp(2.4rem, 2.6vw, 3rem);
+      letter-spacing: -0.04em;
+      background: linear-gradient(90deg, #7dd3fc, #a78bfa);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--text-strong);
+    }
+
+    section,
+    .section-block {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    section {
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .section-block {
+      margin-top: 12px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    input[type="file"], textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-strong);
+    }
+
+    select {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-strong);
+    }
+
+    textarea {
+      min-height: 120px;
+    }
+
+    button {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      border: none;
+      border-radius: 16px;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 16px 40px rgba(56, 189, 248, 0.24);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 48px rgba(56, 189, 248, 0.28);
+    }
+
+    .message {
+      padding: 16px 18px;
+      border-radius: 16px;
+      font-weight: 600;
+    }
+
+    .success {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      color: #d1fae5;
+    }
+
+    .error {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+    }
+
+    .small-note {
+      color: #94a3b8;
+    }
+
+    details {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-strong);
+      outline: none;
+    }
+
+    details[open] summary {
+      margin-bottom: 12px;
+    }
+
+    .chat-entry {
+      padding: 18px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-strong);
+    }
+
+    .chat-entry .role {
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #bfdbfe;
+    }
+
+    .button-secondary {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-strong);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .button-secondary:hover {
+      background: rgba(148, 163, 184, 0.24);
+    }
+
+    .rfe-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    .rfe-table th, .rfe-table td {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 16px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .rfe-table th {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    .selected-rfe-row {
+      background: rgba(59, 130, 246, 0.16);
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <nav class="page-nav">
+    <a href="/projects" class="nav-link {% if request.url.path == '/projects' %}active{% endif %}">Project management</a>
+    <a href="/response" class="nav-link {% if request.url.path == '/response' %}active{% endif %}">RFE response</a>
+  </nav>
+  <h1>RFE Response</h1>
+
+  {% if success_message %}
+    <div class="message success">{{ success_message }}</div>
+  {% endif %}
+  {% if error_message %}
+    <div class="message error">{{ error_message }}</div>
+  {% endif %}
+
+  <section>
+    <h2>Create new RFE request</h2>
+    <form method="post" action="/web/create-rfe">
+      <label for="client_name">Client name</label>
+      <input type="text" id="client_name" name="client_name" required />
+      <label for="rfe_name">RFE title</label>
+      <input type="text" id="rfe_name" name="rfe_name" required />
+      <label for="rfe_date">Date</label>
+      <input type="date" id="rfe_date" name="rfe_date" required />
+      <button type="submit">Create RFE</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>RFE requests</h2>
+    {% if rfes %}
+      <table class="rfe-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>RFE ID</th>
+            <th>Client name</th>
+            <th>Date</th>
+            <th>RFE title</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rfe in rfes %}
+            <tr class="{% if rfe.rfe_id == selected_rfe %}selected-rfe-row{% endif %}">
+              <td>{{ rfe.id }}</td>
+              <td>{{ rfe.rfe_id }}</td>
+              <td>{{ rfe.client_name }}</td>
+              <td>{{ rfe.rfe_date }}</td>
+              <td>{{ rfe.rfe_name }}</td>
+              <td>
+                <form method="get" action="/response" style="display:inline; margin-right:6px;">
+                  <input type="hidden" name="rfe_id" value="{{ rfe.rfe_id }}" />
+                  <button type="submit" class="button-secondary">Select</button>
+                </form>
+                <form method="post" action="/web/delete-rfe" style="display:inline;">
+                  <input type="hidden" name="rfe_id" value="{{ rfe.rfe_id }}" />
+                  <button type="submit" class="button-secondary">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="small-note">No RFE requests have been created yet.</p>
+    {% endif %}
+  </section>
+
+  {% if selected_rfe_data %}
+    <section>
+      <h2>Selected RFE: {{ selected_rfe_data.rfe_name }}</h2>
+      <p><strong>RFE ID:</strong> {{ selected_rfe_data.rfe_id }}</p>
+      <p><strong>Client:</strong> {{ selected_rfe_data.client_name }}</p>
+      <p><strong>Date:</strong> {{ selected_rfe_data.rfe_date }}</p>
+      <p><strong>Created:</strong> {{ selected_rfe_data.created_at }}</p>
+    </section>
+
+    <section>
+      <h2>Upload or modify RFE document</h2>
+      <form method="post" action="/web/upload-rfe-doc" enctype="multipart/form-data">
+        <input type="hidden" name="rfe_id" value="{{ selected_rfe_data.rfe_id }}" />
+        <label for="rfe_doc">Choose PDF or DOCX file</label>
+        <input type="file" id="rfe_doc" name="file" accept=".pdf,.docx" />
+        <button type="submit">Upload document</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>RFE documents</h2>
+      {% if rfe_docs %}
+        <ul>
+          {% for doc in rfe_docs %}
+            <li>
+              <strong>{{ doc.filename }}</strong> — uploaded {{ doc.uploaded_at }}
+              <a href="{{ doc.s3_address }}" target="_blank">View document</a>
+              <form method="post" action="/web/remove-rfe-document" style="display:inline; margin-left:12px;">
+                <input type="hidden" name="document_id" value="{{ doc.id }}" />
+                <input type="hidden" name="rfe_id" value="{{ selected_rfe_data.rfe_id }}" />
+                <button type="submit" class="button-secondary">Remove</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="small-note">No documents uploaded for this RFE yet.</p>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>Communication history</h2>
+      {% if communication_history %}
+        {% for message in communication_history %}
+          <div class="chat-entry">
+            <div class="role">Question</div>
+            <div>{{ message.question }}</div>
+            <div class="role" style="margin-top:8px;">Answer</div>
+            <div>{{ message.answer }}</div>
+            <div class="small-note">
+              Project: {{ message.project_id or 'General' }} • {{ message.created_at }}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small-note">No communication history recorded for this RFE yet.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if rfp_sections %}
+    <section>
+      <h2>Extracted Sections</h2>
+      <details>
+        <summary>Show extracted RFE/RFP sections</summary>
+        {% for section in rfp_sections %}
+          <div class="section-block">
+            <div class="section-title">{{ section.section_title }}</div>
+            <div>{{ section.section_text }}</div>
+          </div>
+        {% endfor %}
+      </details>
+    </section>
+  {% endif %}
+
+  {% if selected_rfe_data %}
+  <section>
+    <h2>Ask Question</h2>
+    <form id="ask_form" method="post" action="/web/ask">
+      <label for="project_id">Project</label>
+      <select id="project_id" name="project_id" required>
+        <option value="">Select project</option>
+        {% for project in projects %}
+          <option value="{{ project.project_id }}" {% if project.project_id == selected_project %}selected{% endif %}>{{ project.project_name }} ({{ project.project_id }})</option>
+        {% endfor %}
+      </select>
+      <input type="hidden" id="rfe_id" name="rfe_id" value="{{ selected_rfe_data.rfe_id }}" />
+      <label for="question">Question</label>
+      <textarea id="question" name="question" rows="4" placeholder="Ask a question about the selected RFE" required></textarea>
+      <button type="submit">Ask question</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if ask_result %}
+    <section>
+      <h2>Mock Response</h2>
+      <p><strong>Question:</strong> {{ ask_result.question }}</p>
+      <p><strong>Project:</strong> {{ ask_result.project_id }}</p>
+      <p><strong>Draft response:</strong> {{ ask_result.draft_response }}</p>
+      <p><strong>Support status:</strong> {{ ask_result.support_status }}</p>
+      <p><strong>Confidence:</strong> {{ ask_result.confidence }}</p>
+      <div>
+        <strong>Citations:</strong>
+        <ul>
+          {% for citation in ask_result.citations %}
+            <li><strong>{{ citation.source }}:</strong> {{ citation.text }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <strong>Gaps:</strong>
+        <ul>
+          {% for gap in ask_result.gaps %}
+            <li>{{ gap }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endif %}
+
+</body>
+</html>
