@@ -1,0 +1,80 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+RFE-venv/
+venv/
+env/
+ENV/
+
+# =========================
+# Environment variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# IDE / Editor
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Logs
+# =========================
+*.log
+
+# =========================
+# Database / local storage
+# =========================
+*.db
+*.sqlite3
+
+# =========================
+# Data files (optional)
+# =========================
+data/*
+!data/.keep
+
+# =========================
+# Model / vector DB (important for your use case)
+# =========================
+chroma/
+faiss_index/
+vector_store/
+
+# =========================
+# Build / cache
+# =========================
+.cache/
+dist/
+build/
+
+# =========================
+# FastAPI / temp
+# =========================
+*.pid
+*.seed
+
+# =========================
+# Node (if UI grows later)
+# =========================
+node_modules/
+
+# =========================
+# Jupyter (if used later)
+# =========================
+.ipynb_checkpoints/
